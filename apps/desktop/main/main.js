@@ -1,11 +1,13 @@
 const { app, BrowserWindow, ipcMain, shell, dialog } = require("electron");
 const path = require("path");
 const fs = require("fs");
-const { spawn, spawnSync } = require("child_process");
+const { spawn } = require("child_process");
 const { parseParamText, prepareParamText, inspectCsv } = require("./backendParams");
+const { detectGpu } = require("./gpuInfo");
 
 let mainWindow = null;
 let running = null;
+let compiling = false;
 const finishedRuns = new Map();
 const MAX_FINISHED_RUNS = 30;
 
@@ -121,6 +123,21 @@ function makeCommand() {
       ? `MSYS2 não encontrado em ${root}. Instale o MSYS2 (com mingw-w64-x86_64-gcc, mingw-w64-x86_64-gsl e make) ou defina MSYS2_ROOT.`
       : "",
   };
+}
+
+// Assíncrono para a janela continuar respondendo: a primeira compilação com GPU leva alguns minutos.
+function runMake(make, args, log) {
+  return new Promise((resolve) => {
+    let stderr = "";
+    const child = spawn(make.cmd, args, { cwd: backendSourceDir(), env: make.env, windowsHide: true });
+    child.stdout.on("data", (d) => log("stdout", d.toString()));
+    child.stderr.on("data", (d) => {
+      stderr = `${stderr}${d}`.slice(-12000);
+      log("stderr", d.toString());
+    });
+    child.on("error", (err) => resolve({ status: -1, stderr: err.message }));
+    child.on("close", (status) => resolve({ status, stderr }));
+  });
 }
 
 function runsBaseDir() {
@@ -487,10 +504,24 @@ ipcMain.handle("get-sim-status", async (_event, { id }) => {
   return { found: false };
 });
 
+/* ================= GPU ================= */
+
+// `reason` é uma chave de tradução da tela (i18nExtra.js): por que o modo GPU não pode ser usado neste computador.
+async function gpuInfo() {
+  const info = await detectGpu({ windows: IS_WINDOWS });
+  // No app instalado o executável de GPU pode não ter sido incluído; em desenvolvimento ele é compilado ao executar.
+  if (info.available && app.isPackaged && !fs.existsSync(path.join(backendDir(), backendBinaryName("gpu")))) {
+    return { ...info, available: false, reason: "gpuNoBinary" };
+  }
+  return info;
+}
+
+ipcMain.handle("get-gpu-info", gpuInfo);
+
 /* ================= RUN ================= */
 
 ipcMain.handle("run-sim", async (_event, { mode, paramText }) => {
-  if (running?.child) {
+  if (running?.child || compiling) {
     throw new Error("A simulation is already running.");
   }
 
@@ -534,12 +565,6 @@ ipcMain.handle("run-sim", async (_event, { mode, paramText }) => {
   };
 
   try {
-    if (IS_WINDOWS && mode !== "cpu") {
-      const msg = "O modo GPU ainda não é suportado no Windows. Use o modo CPU.";
-      finishRun({ code: -1, error: msg, stage: "platform" });
-      throw new Error(msg);
-    }
-
     try {
       fs.writeFileSync(paramPath, prepareParamText(paramText, { mode, workdir }), "utf8");
     } catch (e) {
@@ -558,18 +583,14 @@ ipcMain.handle("run-sim", async (_event, { mode, paramText }) => {
         throw new Error(make.missing);
       }
 
-      const makeArgs = mode === "cpu" ? ["CPU"] : [];
-      const compile = spawnSync(make.cmd, makeArgs, {
-        cwd: backendSourceDir(),
-        env: make.env,
-        encoding: "utf8",
+      const makeArgs = [mode === "cpu" ? "CPU" : "GPU"];
+      compiling = true;
+      const compile = await runMake(make, makeArgs, log).finally(() => {
+        compiling = false;
       });
 
-      if (compile.stdout) log("stdout", compile.stdout);
-      if (compile.stderr) log("stderr", compile.stderr);
-
       if (compile.status !== 0) {
-        const compileError = compile.stderr || compile.stdout || "Compilation failed.";
+        const compileError = compile.stderr || "Compilation failed.";
         finishRun({
           code: compile.status ?? -1,
           error: compileError,

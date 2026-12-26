@@ -80,8 +80,9 @@ function main() {
   const gpuBin = path.join(outBackend, `mc_sim${exe}`);
 
   assertExists(cpuBin, "CPU backend binary");
-  // No Windows só existe o build de CPU
+  // No Windows o build com GPU é opcional: sem ele, o app instalado só oferece a CPU
   if (!isWindows) assertExists(gpuBin, "GPU backend binary");
+  else if (!fs.existsSync(gpuBin)) console.warn("AVISO: mc_sim.exe não encontrado (make GPU); o instalador sairá só com CPU.");
 
   // permissões
   makeExecutable(cpuBin);

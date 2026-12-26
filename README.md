@@ -33,8 +33,8 @@ para simular, explorar e entender sistemas de cristais líquidos nemáticos.
 > simulador e a interface são os mesmos do projeto original, que é só para Linux. O `Makefile` e o app
 > detectam o sistema em uso.
 >
-> **Limitação atual:** no Windows só o modo **CPU** está disponível. O botão de GPU fica desativado e a
-> interface mostra um aviso. Veja [por que não há GPU no Windows](#-sobre-o-modo-gpu).
+> **Placa de vídeo:** o modo **GPU** funciona com placas **NVIDIA**, nos dois sistemas. Sem uma placa compatível,
+> o app avisa o motivo e continua funcionando na **CPU**. Veja [sobre o modo GPU](#-sobre-o-modo-gpu).
 
 <br>
 
@@ -58,7 +58,7 @@ em algo que se pode literalmente girar na tela e entender.
 | | |
 |---|---|
 | 🧊 **Visualização 3D interativa** | O campo diretor completo renderizado em WebGL — órbita, zoom, cortes por plano, setas para moléculas polares, filtro só de defeitos e uma linha do tempo. O corte 2D mostra qualquer camada em qualquer plano. |
-| ⚡ **CPU e GPU** | O mesmo modelo físico em CPU (OpenMP), no Windows e no Linux, e em GPU (CUDA), só no Linux. |
+| ⚡ **CPU e GPU** | O mesmo modelo físico em CPU (OpenMP), e em GPU NVIDIA (CUDA), no Windows e no Linux. |
 | 🧪 **Todos os recursos do simulador** | Potenciais, campo elétrico, *quench*, semente, colunas radiais e geometrias próprias (com gerador de cilindros e cascas), com os erros apontados no campo antes de executar. |
 | 📖 **Exemplos prontos** | Seis sistemas do artigo do McLics, a um clique da tela inicial. |
 | ⏱️ **Acompanhamento ao vivo** | Pontos concluídos, tempo restante, S e E e o campo diretor enquanto a simulação roda. |
@@ -133,8 +133,8 @@ npm run dist:dir         # só a pasta do app, sem instalador (mais rápido para
 
 O instalador já leva o `mc_sim_cpu.exe` dentro, então **quem instala não precisa do MSYS2 nem do Python**.
 
-> Antes de gerar o instalador, compile o núcleo (`make CPU`) para existir o `mc_sim_cpu.exe` que o
-> script de empacotamento copia.
+> Antes de gerar o instalador, compile o núcleo com `make CPU` e `make GPU`, para existirem o `mc_sim_cpu.exe` e o
+> `mc_sim.exe` que o script de empacotamento copia. Sem o `mc_sim.exe`, o instalador sai só com a CPU.
 
 <br>
 
@@ -226,15 +226,31 @@ motivo, clone o repositório novamente em uma pasta limpa.
 
 ## 🎮 Sobre o modo GPU
 
-O núcleo científico existe em duas versões: CPU (OpenMP) e GPU (CUDA). No Linux as duas funcionam. No
-Windows, o compilador de CUDA (`nvcc`) só trabalha em conjunto com o compilador da Microsoft (**MSVC**),
-que não se mistura com o `g++` (MinGW) usado no resto do núcleo. Por isso, nesta edição:
+O núcleo científico existe em duas versões: CPU (OpenMP) e GPU (CUDA), com o mesmo modelo físico.
 
-- o botão **Executar GPU** fica desativado, com um aviso na tela de configuração;
-- todo o restante — simulação, visualização 2D e 3D, comparação, relatórios — usa a CPU.
+**Para usar** basta uma placa NVIDIA e o driver dela. No Windows, a placa precisa ser GTX 16, RTX 20 ou mais nova, com
+driver 580 ou mais novo. O app detecta a placa e mostra o nome dela na tela de configuração; se não puder usá-la,
+o botão **Executar GPU** fica desativado, com o motivo, e a CPU continua disponível. Placas AMD e Intel não
+são usadas, porque o CUDA é exclusivo da NVIDIA.
 
-Habilitar a GPU no Windows exige compilar o núcleo inteiro com MSVC + CUDA (por exemplo via CMake), o
-que está no [roteiro](#-estado-atual).
+**Para compilar no Windows** (`make GPU`, ou automaticamente ao executar em modo de desenvolvimento) são necessários:
+
+- **CUDA Toolkit 13**
+- **Visual Studio 2022** ou **Build Tools 2022**, com "Desenvolvimento para desktop com C++"
+- **[vcpkg](https://github.com/microsoft/vcpkg)**, em `%USERPROFILE%\vcpkg` ou em `VCPKG_ROOT`, que obtém a GSL na primeira vez
+
+O `nvcc` do Windows só trabalha com o compilador da Microsoft, então o `mc_sim.exe` é compilado inteiro por
+`backend/windows/build-gpu.ps1`, sem alterar os fontes do núcleo; o que falta nesse compilador está em
+`backend/windows/include`. Por isso os modos de CPU do `mc_sim.exe` usam uma thread só: o app roda a CPU pelo
+`mc_sim_cpu.exe`.
+
+**Para conferir** se a GPU dá os mesmos resultados que a CPU, e medir a velocidade das duas:
+
+```powershell
+cd backend
+py -3 tests\compare_cpu_gpu.py dist\win-x64\mc_sim_cpu.exe dist\win-x64\mc_sim.exe
+py -3 tests\compare_cpu_gpu.py dist\win-x64\mc_sim_cpu.exe dist\win-x64\mc_sim.exe --bench
+```
 
 <br>
 
@@ -300,7 +316,7 @@ renderer nunca toca em disco ou processos diretamente: tudo passa pela API expos
 |---|---|---|
 | Compilação do núcleo | `g++` + `make` do sistema | `g++` + `make` do **MSYS2** (`C:\msys64`) |
 | Executável gerado | `backend/dist/linux-x64/mc_sim_cpu` | `backend/dist/win-x64/mc_sim_cpu.exe` |
-| Modo GPU (CUDA) | disponível | indisponível (veja [acima](#-sobre-o-modo-gpu)) |
+| Compilação com GPU (CUDA) | `nvcc` + `g++` | `nvcc` + **MSVC** (veja [acima](#-sobre-o-modo-gpu)) |
 | Instalador | `.AppImage` / `.deb` (`dist:linux`) | `.exe` NSIS (`dist:win`) |
 
 <br>
@@ -315,7 +331,7 @@ renderer nunca toca em disco ou processos diretamente: tudo passa pela API expos
 <p>
 <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/cplusplus/cplusplus-original.svg" width="36" title="C++">
 </p>
-GSL · OpenMP · CUDA (Linux) · MinGW-w64 (Windows) · Makefile
+GSL · OpenMP · CUDA · MinGW-w64 e MSVC (Windows) · Makefile
 
 </td>
 <td valign="top">
@@ -358,14 +374,14 @@ emojis de bandeira.
 ## 🗺️ Estado atual
 
 - [x] Simulação em CPU no Windows (MinGW-w64) e no Linux
-- [x] Modo GPU (CUDA) no Linux
+- [x] Modo GPU (CUDA) no Windows e no Linux
 - [x] Compilação automática do núcleo em modo de desenvolvimento
 - [x] Múltiplas geometrias, potenciais e condições de ancoragem
 - [x] Visualização 3D interativa do campo diretor
 - [x] Relatórios em PDF com análise automática
 - [x] Interface em 6 idiomas, modo claro/escuro
 - [x] Empacotamento para Windows (`dist:win`) e Linux (`dist:linux`)
-- [ ] Modo GPU (CUDA) no Windows — requer build com MSVC + CMake
+- [ ] Modo GPU em placas AMD e Intel
 - [ ] Empacotamento para macOS
 
 <br>
