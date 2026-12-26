@@ -1,3 +1,5 @@
+import { EXTRA, EXTRA_LANGS } from "./i18nExtra.js";
+
 export const LANG_OPTIONS = [
   { value: "en", label: "EN", flag: "us" },
   { value: "pt-BR", label: "PT-BR", flag: "br" },
@@ -99,7 +101,6 @@ const dict = {
     paramFile: "Param file",
     logFile: "Log file",
     console: "Console",
-    runningTip: "Tip: if the backend prints nothing during the loop, you can still inspect run.log.",
     noOutputYet: "No output yet",
     noOutputYetText:
       "This can happen if the simulation is still compiling, or if the backend is silent during execution.\nKeep this screen open — results will appear automatically when finished.",
@@ -321,7 +322,6 @@ const dict = {
     paramFile: "Arquivo de parâmetros",
     logFile: "Arquivo de log",
     console: "Console",
-    runningTip: "Dica: se o backend não imprimir nada durante o loop, você ainda pode inspecionar o run.log.",
     noOutputYet: "Ainda não há saída",
     noOutputYetText:
       "Isso pode acontecer se a simulação ainda estiver compilando ou se o backend ficar silencioso durante a execução.\nMantenha esta tela aberta — os resultados aparecerão automaticamente quando terminar.",
@@ -545,7 +545,6 @@ const dict = {
     paramFile: "Fichier de paramètres",
     logFile: "Fichier de log",
     console: "Console",
-    runningTip: "Astuce : si le backend n’affiche rien pendant la boucle, vous pouvez quand même consulter run.log.",
     noOutputYet: "Pas encore de sortie",
     noOutputYetText:
       "Cela peut arriver si la simulation est en compilation ou si le backend est silencieux pendant l’exécution.\nGardez cet écran ouvert — les résultats apparaîtront automatiquement à la fin.",
@@ -766,7 +765,6 @@ const dict = {
     paramFile: "Archivo de parámetros",
     logFile: "Archivo de log",
     console: "Consola",
-    runningTip: "Consejo: si el backend no imprime nada durante el bucle, aún puedes inspeccionar run.log.",
     noOutputYet: "Aún no hay salida",
     noOutputYetText:
       "Esto puede pasar si la simulación todavía se está compilando o si el backend no imprime nada durante la ejecución.\nMantén esta pantalla abierta: los resultados aparecerán automáticamente al finalizar.",
@@ -988,7 +986,6 @@ const dict = {
     paramFile: "パラメータファイル",
     logFile: "ログファイル",
     console: "コンソール",
-    runningTip: "ヒント: ループ中にバックエンドが何も出力しなくても、run.log を確認できます。",
     noOutputYet: "まだ出力がありません",
     noOutputYetText:
       "シミュレーションがまだコンパイル中であるか、実行中にバックエンドが無音の場合があります。\nこの画面を開いたままにしてください。完了すると結果が自動的に表示されます。",
@@ -1207,7 +1204,6 @@ const dict = {
     paramFile: "参数文件",
     logFile: "日志文件",
     console: "控制台",
-    runningTip: "提示：如果后端在循环中没有输出，你仍然可以查看 run.log。",
     noOutputYet: "还没有输出",
     noOutputYetText:
       "如果模拟仍在编译，或者后端在执行期间没有输出，就可能出现这种情况。\n请保持此页面打开——完成后结果会自动显示。",
@@ -1364,8 +1360,9 @@ const dict = {
 };
 
 export function translate(lang, key, vars = {}) {
-  const base = dict[normalizeLang(lang)] || dict.en;
-  const value = base[key] ?? dict.en[key] ?? key;
+  const code = normalizeLang(lang);
+  const base = dict[code] || dict.en;
+  const value = EXTRA[key]?.[EXTRA_LANGS.indexOf(code)] ?? base[key] ?? dict.en[key] ?? key;
 
   if (typeof value === "string") {
     return value.replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? `{${k}}`));

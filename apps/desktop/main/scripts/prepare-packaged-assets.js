@@ -16,7 +16,6 @@ const backendSource = path.join(repoRoot, "backend", "dist", platform);
 // ===== DESTINOS =====
 const outRenderer = path.join(mainDir, "resources", "renderer-dist");
 const outBackend = path.join(mainDir, "resources", "backend", platform);
-const outScripts = path.join(mainDir, "resources", "scripts");
 
 // ===== HELPERS =====
 function ensureDir(dir) {
@@ -62,13 +61,16 @@ function makeExecutable(filePath) {
 function main() {
   console.log("Preparing packaged assets...");
 
-  // limpa renderer e backend (scripts NÃO!)
   rmrf(outRenderer);
   rmrf(outBackend);
 
   // copia renderer e backend
   copyDir(rendererDist, outRenderer);
   copyDir(backendSource, outBackend);
+  // O simulador é GPL-3.0: a licença e os autores acompanham o executável
+  for (const name of ["LICENSE", "AUTHORS"]) {
+    fs.copyFileSync(path.join(repoRoot, "backend", name), path.join(outBackend, name));
+  }
 
   // valida renderer
   assertExists(path.join(outRenderer, "index.html"), "renderer index.html");
@@ -81,19 +83,13 @@ function main() {
   // No Windows só existe o build de CPU
   if (!isWindows) assertExists(gpuBin, "GPU backend binary");
 
-  // valida script python (não copia, só verifica!)
-  const pyScript = path.join(outScripts, "render_director_preview.py");
-  assertExists(pyScript, "Python render script");
-
   // permissões
   makeExecutable(cpuBin);
   makeExecutable(gpuBin);
-  makeExecutable(pyScript);
 
   console.log("Packaged assets prepared successfully.");
   console.log("Renderer:", outRenderer);
   console.log("Backend :", outBackend);
-  console.log("Scripts :", outScripts);
 }
 
 main();
