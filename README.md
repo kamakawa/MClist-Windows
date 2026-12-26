@@ -6,21 +6,22 @@
 </picture>
 
 ### Simulador de Monte Carlo para Cristais Líquidos
-#### Edição Windows
+#### Edição para Windows e Linux
 
 Um ambiente desktop completo — física, computação de alto desempenho e visualização científica —
 para simular, explorar e entender sistemas de cristais líquidos nemáticos.
 
 [![Desenvolvido por Eric Kamakawa](https://img.shields.io/badge/Desenvolvido_por-Eric_Kamakawa-e63946?style=for-the-badge&logo=github&logoColor=white)](https://github.com/kamakawa)
 
-[![Platform](https://img.shields.io/badge/plataforma-Windows_10%2F11-0078D4?style=flat-square&logo=windows11&logoColor=white)](#-como-rodar-no-windows)
-[![Backend](https://img.shields.io/badge/n%C3%BAcleo-C%2B%2B_%C2%B7_MinGW--w64_%C2%B7_OpenMP-00599C?style=flat-square&logo=cplusplus&logoColor=white)](#-tecnologias)
+[![Platform](https://img.shields.io/badge/plataforma-Windows_%7C_Linux-0078D4?style=flat-square)](#-como-rodar-no-windows)
+[![Backend](https://img.shields.io/badge/n%C3%BAcleo-C%2B%2B_%C2%B7_OpenMP_%C2%B7_CUDA-00599C?style=flat-square&logo=cplusplus&logoColor=white)](#-tecnologias)
 [![Languages](https://img.shields.io/badge/idiomas-6-e63946?style=flat-square)](#-internacionalização)
 [![Made with React](https://img.shields.io/badge/renderer-React_19-149ECA?style=flat-square&logo=react&logoColor=white)](#-tecnologias)
 [![Made with Electron](https://img.shields.io/badge/desktop-Electron_30-47848F?style=flat-square&logo=electron&logoColor=white)](#-tecnologias)
 
 **[Funcionalidades](#-funcionalidades)** ·
 **[Como rodar no Windows](#-como-rodar-no-windows)** ·
+**[Como rodar no Linux](#-como-rodar-no-linux)** ·
 **[Problemas comuns](#-problemas-comuns)** ·
 **[Arquitetura](#-arquitetura)**
 
@@ -28,9 +29,9 @@ para simular, explorar e entender sistemas de cristais líquidos nemáticos.
 
 <br>
 
-> **Esta é a edição para Windows do [McLiCS](https://github.com/kamakawa/McLiCS).** O código-fonte é
-> o mesmo do projeto original (que roda em Linux, com suporte a GPU/CUDA); aqui o foco é compilar e
-> executar tudo no Windows. O mesmo `Makefile` funciona nos dois sistemas e detecta qual está em uso.
+> **Esta é a edição do [McLiCS](https://github.com/kamakawa/McLiCS) que roda em Windows e em Linux.** O
+> simulador e a interface são os mesmos do projeto original, que é só para Linux. O `Makefile` e o app
+> detectam o sistema em uso.
 >
 > **Limitação atual:** no Windows só o modo **CPU** está disponível. O botão de GPU fica desativado e a
 > interface mostra um aviso. Veja [por que não há GPU no Windows](#-sobre-o-modo-gpu).
@@ -42,7 +43,7 @@ para simular, explorar e entender sistemas de cristais líquidos nemáticos.
 **McLiCS** (*Monte Carlo simulator for Liquid Crystal Systems*) é um software científico que simula
 a física de cristais líquidos nemáticos em rede, usando métodos de **Monte Carlo** e **minimização de
 energia**. Ele nasceu como projeto de **Iniciação Científica** e cresceu para um ambiente completo:
-configurar uma simulação, rodá-la, acompanhar sua execução ao vivo, e explorar os resultados —
+configurar uma simulação, rodá-la em CPU ou GPU, acompanhar sua execução ao vivo, e explorar os resultados —
 inclusive a rede de diretores inteira em **3D**, interativamente — tudo em um único app.
 
 Cristais líquidos ocupam o espaço entre líquidos comuns e sólidos cristalinos, e são a base de
@@ -56,13 +57,17 @@ em algo que se pode literalmente girar na tela e entender.
 
 | | |
 |---|---|
-| 🧊 **Visualização 3D interativa** | O campo diretor completo renderizado em WebGL — órbita, zoom, cortes por plano, destaque automático de defeitos e uma linha do tempo para assistir a rede evoluir ao longo da simulação. |
-| ⚡ **Simulação em CPU** | O núcleo é compilado com MinGW-w64 e paraleliza com OpenMP, usando todos os núcleos do processador. O executável é estático e não precisa de DLLs extras. |
-| 📊 **Análise automática** | Resumo executivo gerado a partir do `po.dat` — médias, extremos e estimativa de transição de fase — além dos gráficos completos de S(T) e E(T) com faixa de incerteza. |
-| 📁 **Organização por execução** | Cada simulação vira uma pasta própria em `Documentos\McLiCSRuns\`, com todos os arquivos, snapshots e parâmetros preservados. |
+| 🧊 **Visualização 3D interativa** | O campo diretor completo renderizado em WebGL — órbita, zoom, cortes por plano, setas para moléculas polares, filtro só de defeitos e uma linha do tempo. O corte 2D mostra qualquer camada em qualquer plano. |
+| ⚡ **CPU e GPU** | O mesmo modelo físico em CPU (OpenMP), no Windows e no Linux, e em GPU (CUDA), só no Linux. |
+| 🧪 **Todos os recursos do simulador** | Potenciais, campo elétrico, *quench*, semente, colunas radiais e geometrias próprias (com gerador de cilindros e cascas), com os erros apontados no campo antes de executar. |
+| 📖 **Exemplos prontos** | Seis sistemas do artigo do McLics, a um clique da tela inicial. |
+| ⏱️ **Acompanhamento ao vivo** | Pontos concluídos, tempo restante, S e E e o campo diretor enquanto a simulação roda. |
+| 📊 **Análise automática** | Gráfico de cada coluna do `po.dat`, calor específico C_V em bulk e um resumo que segue o sentido da varredura. |
+| 🔁 **Comparação e réplicas** | Curvas de várias execuções no mesmo gráfico, e a média das que só diferem na semente. |
+| 📁 **Organização por execução** | Cada simulação vira uma pasta própria, que pode ser reaberta na tela inicial, editada e usada como condição inicial de outra. |
 | 📝 **Notas + relatório em PDF** | Anotações do pesquisador exportadas junto com gráficos e parâmetros em um relatório pronto para compartilhar. |
-| 🌍 **Multilíngue** | Interface completa em 6 idiomas: Português, Inglês, Espanhol, Francês, Japonês e Chinês, com as bandeiras desenhadas em SVG para aparecerem corretamente no Windows. |
-| 🌙 **Modo escuro/claro** | Tema adaptado em todas as telas, incluindo a visualização 3D e as barras de rolagem. |
+| 🌍 **Multilíngue** | Interface completa em 6 idiomas: Português, Inglês, Espanhol, Francês, Japonês e Chinês, com as bandeiras desenhadas em SVG para aparecerem também no Windows. |
+| 🌙 **Modo escuro/claro** | Tema adaptado em todas as telas, incluindo a própria visualização 3D. |
 | 🧭 **Guia de parâmetros embutido** | Explicação de cada parâmetro físico direto no formulário, sem precisar sair do app. |
 
 <br>
@@ -77,10 +82,10 @@ Testado no **Windows 11** com Node.js 22, MSYS2 (MinGW-w64, GCC 15) e Python 3.1
 |---|---|---|
 | **Node.js** 20.19+ (ou 22.12+) | Interface (Vite 7) e Electron | [nodejs.org](https://nodejs.org/) |
 | **MSYS2** em `C:\msys64` | `make` e `g++` que compilam o núcleo científico | [msys2.org](https://www.msys2.org/) |
-| **Python 3** (com o launcher `py`) | Prévias 2D do campo diretor | [python.org](https://www.python.org/downloads/windows/) |
+| **Python 3** (opcional) | Só para `make test`, que confere o simulador | [python.org](https://www.python.org/downloads/windows/) |
 | **Git** | Clonar o repositório | [git-scm.com](https://git-scm.com/download/win) |
 
-**1. Pacotes do MSYS2.** Abra o terminal **MSYS2 MinGW x64** (não o MSYS2 MSYS) e rode:
+**Pacotes do MSYS2.** Abra o terminal **MSYS2 MinGW x64** (não o MSYS2 MSYS) e rode:
 
 ```bash
 pacman -S --needed make mingw-w64-x86_64-gcc mingw-w64-x86_64-gsl
@@ -88,12 +93,6 @@ pacman -S --needed make mingw-w64-x86_64-gcc mingw-w64-x86_64-gsl
 
 > Instalou o MSYS2 em outra pasta? Defina a variável de ambiente `MSYS2_ROOT` apontando para ela.
 > O app usa `<MSYS2_ROOT>\usr\bin\make.exe` e `<MSYS2_ROOT>\mingw64\bin\g++.exe`.
-
-**2. Bibliotecas Python** (PowerShell):
-
-```powershell
-py -3 -m pip install numpy matplotlib
-```
 
 ### Passo a passo
 
@@ -106,6 +105,7 @@ cd MClist-Windows
 $env:PATH = "C:\msys64\mingw64\bin;C:\msys64\usr\bin;$env:PATH"
 cd backend
 make CPU                 # gera backend\dist\win-x64\mc_sim_cpu.exe
+make test                # opcional: confere o simulador contra resultados conhecidos (usa Python)
 cd ..
 
 # 3. Instalar e rodar a interface (renderer) — deixe este terminal aberto
@@ -131,11 +131,50 @@ npm run dist:win         # instalador .exe (NSIS) em apps\desktop\main\dist
 npm run dist:dir         # só a pasta do app, sem instalador (mais rápido para testar)
 ```
 
-O instalador já leva o `mc_sim_cpu.exe` dentro, então **quem instala não precisa do MSYS2**. Ele
-continua precisando de **Python 3 com `numpy` e `matplotlib`** para as prévias 2D.
+O instalador já leva o `mc_sim_cpu.exe` dentro, então **quem instala não precisa do MSYS2 nem do Python**.
 
 > Antes de gerar o instalador, compile o núcleo (`make CPU`) para existir o `mc_sim_cpu.exe` que o
 > script de empacotamento copia.
+
+<br>
+
+## 🐧 Como rodar no Linux
+
+### Pré-requisitos
+
+- **Node.js** 20.19+ (ou 22.12+), exigido pelo Vite 7
+- **g++** e **GNU Make**
+- **GSL** (`libgsl-dev`) e **OpenMP**, para o núcleo científico
+- **CUDA Toolkit** (`nvcc`), opcional, só para o modo GPU
+- **Python 3**, opcional, só para `make test`
+
+### Passo a passo
+
+```bash
+# 1. Clonar o repositório
+git clone https://github.com/kamakawa/MClist-Windows.git
+cd MClist-Windows
+
+# 2. Compilar o núcleo científico
+cd backend
+make CPU      # gera backend/dist/linux-x64/mc_sim_cpu
+make          # gera também o mc_sim (GPU), se houver nvcc
+make test     # opcional: confere o simulador contra resultados conhecidos
+cd ..
+
+# 3. Instalar e rodar a interface (renderer); deixe este terminal aberto
+cd apps/desktop/renderer
+npm install
+npm run dev
+
+# 4. Em outro terminal, instalar e rodar o app desktop
+cd apps/desktop/main
+npm install
+npm start
+```
+
+Para gerar os instaladores `.AppImage` e `.deb`, compile os dois executáveis (`make CPU` e `make`, com `nvcc`) e
+rode `npm run dist:linux` em `apps/desktop/main`.
 
 <br>
 
@@ -154,14 +193,6 @@ instalados (comando `pacman` acima). A mensagem aparece na tela *Running*.
 
 Foi observado ao chamar o `make` do MSYS2 a partir do Git Bash. Rode a compilação pelo
 **PowerShell** com o `PATH` ajustado (como no passo 2 acima) ou pelo terminal **MSYS2 MinGW x64**.
-</details>
-
-<details>
-<summary><b>As imagens de prévia não aparecem na tela <i>Running</i></b></summary>
-
-Confirme que o Python está instalado e que o launcher `py` funciona (`py -3 --version`) e instale as
-bibliotecas: `py -3 -m pip install numpy matplotlib`. Se usar outro Python, defina a variável de
-ambiente `PYTHON` com o caminho do executável.
 </details>
 
 <details>
@@ -200,10 +231,23 @@ Windows, o compilador de CUDA (`nvcc`) só trabalha em conjunto com o compilador
 que não se mistura com o `g++` (MinGW) usado no resto do núcleo. Por isso, nesta edição:
 
 - o botão **Executar GPU** fica desativado, com um aviso na tela de configuração;
-- todo o restante — simulação, prévias, visualização 3D, relatórios — funciona em CPU.
+- todo o restante — simulação, visualização 2D e 3D, comparação, relatórios — usa a CPU.
 
 Habilitar a GPU no Windows exige compilar o núcleo inteiro com MSVC + CUDA (por exemplo via CMake), o
 que está no [roteiro](#-estado-atual).
+
+<br>
+
+## ⚙️ Núcleo científico
+
+A pasta `backend/` traz o **McLics 0.1** (GPL-3.0 ou posterior; veja `backend/LICENSE` e `backend/AUTHORS`), com a
+referência completa dos parâmetros em [backend/README.md](backend/README.md). O que muda para quem usava a versão anterior:
+
+- `nk` não existe mais, e as ancoragens `strong` e `strong_ghrl` deram lugar a `rp`, que tem a mesma energia. Arquivos
+  antigos continuam abrindo: o app faz a conversão.
+- O campo elétrico usa `Ei`, `Ef` e `dE`.
+- Direções periódicas precisam de um número **par** de sítios.
+- Parâmetros inválidos interrompem a execução com uma mensagem que diz o que corrigir.
 
 <br>
 
@@ -231,7 +275,7 @@ Três camadas independentes, cada uma fazendo só o que faz de melhor:
 ```mermaid
 flowchart LR
     subgraph Backend["⚙️ Núcleo científico"]
-        A["C++ · MinGW-w64 · OpenMP<br/>mc_sim_cpu.exe"]
+        A["C++ / CUDA<br/>mc_sim · mc_sim_cpu"]
     end
     subgraph Main["🖥️ Processo principal"]
         B["Electron + Node<br/>IPC, arquivos, execução"]
@@ -250,14 +294,13 @@ principal do Electron orquestra a execução e faz a ponte segura com o sistema 
 renderer nunca toca em disco ou processos diretamente: tudo passa pela API exposta via
 `contextBridge`, com verificação de caminho em toda leitura de arquivo.
 
-**O que muda no Windows**
+**O que muda entre os dois sistemas**
 
 | Ponto | Linux | Windows |
 |---|---|---|
 | Compilação do núcleo | `g++` + `make` do sistema | `g++` + `make` do **MSYS2** (`C:\msys64`) |
 | Executável gerado | `backend/dist/linux-x64/mc_sim_cpu` | `backend/dist/win-x64/mc_sim_cpu.exe` |
 | Modo GPU (CUDA) | disponível | indisponível (veja [acima](#-sobre-o-modo-gpu)) |
-| Prévias 2D | `python3` | `py -3` (ou a variável `PYTHON`) |
 | Instalador | `.AppImage` / `.deb` (`dist:linux`) | `.exe` NSIS (`dist:win`) |
 
 <br>
@@ -272,7 +315,7 @@ renderer nunca toca em disco ou processos diretamente: tudo passa pela API expos
 <p>
 <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/cplusplus/cplusplus-original.svg" width="36" title="C++">
 </p>
-GSL · OpenMP · MinGW-w64 · Makefile
+GSL · OpenMP · CUDA (Linux) · MinGW-w64 (Windows) · Makefile
 
 </td>
 <td valign="top">
@@ -314,15 +357,32 @@ emojis de bandeira.
 
 ## 🗺️ Estado atual
 
-- [x] Simulação em CPU no Windows (MinGW-w64 + OpenMP)
+- [x] Simulação em CPU no Windows (MinGW-w64) e no Linux
+- [x] Modo GPU (CUDA) no Linux
 - [x] Compilação automática do núcleo em modo de desenvolvimento
 - [x] Múltiplas geometrias, potenciais e condições de ancoragem
 - [x] Visualização 3D interativa do campo diretor
 - [x] Relatórios em PDF com análise automática
 - [x] Interface em 6 idiomas, modo claro/escuro
-- [x] Empacotamento configurado para Windows (`dist:win`)
+- [x] Empacotamento para Windows (`dist:win`) e Linux (`dist:linux`)
 - [ ] Modo GPU (CUDA) no Windows — requer build com MSVC + CMake
 - [ ] Empacotamento para macOS
+
+<br>
+
+## 🔄 Como acompanhar o projeto original
+
+O histórico do McLiCS está incluído neste repositório, então as mudanças novas de lá entram com um merge:
+
+```bash
+git remote add mclics https://github.com/kamakawa/McLiCS.git   # só na primeira vez
+git fetch mclics
+git merge mclics/master
+```
+
+A remoção do suporte a Windows feita no original já está registrada aqui como "não aplicar", e o Git não vai
+apagá-lo ao juntar as próximas mudanças. Se houver conflito em um trecho específico do Windows, mantenha a versão
+deste repositório.
 
 <br>
 
