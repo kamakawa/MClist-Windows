@@ -26,6 +26,15 @@ export const EXTRA = {
   runsNoData: ["no results", "sem resultados", "sin resultados", "sans résultats", "結果なし", "无结果"],
   runPoints: ["{done} of {total} points", "{done} de {total} pontos", "{done} de {total} puntos", "{done} points sur {total}", "{total} 点中 {done} 点", "{done} / {total} 个点"],
 
+  startingSim: ["Preparing the simulator… The first time can take a few minutes.", "Preparando o simulador… Na primeira vez pode levar alguns minutos.", "Preparando el simulador… La primera vez puede tardar unos minutos.", "Préparation du simulateur… La première fois peut prendre quelques minutes.", "シミュレーターを準備しています… 初回は数分かかることがあります。", "正在准备模拟器… 首次可能需要几分钟。"],
+
+  // Placa de vídeo
+  gpuFound: ["Graphics card: {name}", "Placa de vídeo: {name}", "Tarjeta gráfica: {name}", "Carte graphique : {name}", "グラフィックカード: {name}", "显卡：{name}"],
+  gpuNotFound: ["No NVIDIA card found. GPU mode needs one; use Run CPU.", "Nenhuma placa NVIDIA encontrada. O modo GPU precisa de uma; use Executar CPU.", "No se encontró ninguna tarjeta NVIDIA. El modo GPU necesita una; use Ejecutar CPU.", "Aucune carte NVIDIA détectée. Le mode GPU en a besoin ; utilisez Exécuter CPU.", "NVIDIA のカードが見つかりません。GPU モードには必要です。CPU 実行を使用してください。", "未找到 NVIDIA 显卡。GPU 模式需要该显卡，请使用 CPU 运行。"],
+  gpuOldDriver: ["{name}: driver {driver} is too old. Update the NVIDIA driver to {minDriver} or newer to use the GPU.", "{name}: o driver {driver} é antigo. Atualize o driver da NVIDIA para o {minDriver} ou mais novo para usar a GPU.", "{name}: el controlador {driver} es antiguo. Actualice el controlador de NVIDIA a {minDriver} o posterior para usar la GPU.", "{name} : le pilote {driver} est trop ancien. Installez le pilote NVIDIA {minDriver} ou plus récent pour utiliser le GPU.", "{name}: ドライバー {driver} は古すぎます。GPU を使うには NVIDIA ドライバーを {minDriver} 以降に更新してください。", "{name}：驱动 {driver} 过旧。请将 NVIDIA 驱动更新至 {minDriver} 或更高版本以使用 GPU。"],
+  gpuOldCard: ["{name} is not supported by GPU mode (it needs a GTX 16, RTX 20 or newer). Use Run CPU.", "A {name} não é compatível com o modo GPU (precisa ser GTX 16, RTX 20 ou mais nova). Use Executar CPU.", "La {name} no es compatible con el modo GPU (se necesita GTX 16, RTX 20 o posterior). Use Ejecutar CPU.", "La {name} n'est pas prise en charge par le mode GPU (GTX 16, RTX 20 ou plus récente requise). Utilisez Exécuter CPU.", "{name} は GPU モードに対応していません（GTX 16、RTX 20 以降が必要）。CPU 実行を使用してください。", "{name} 不支持 GPU 模式（需要 GTX 16、RTX 20 或更新型号）。请使用 CPU 运行。"],
+  gpuNoBinary: ["This installation came without the GPU simulator. Use Run CPU.", "Esta instalação veio sem o simulador de GPU. Use Executar CPU.", "Esta instalación no incluye el simulador de GPU. Use Ejecutar CPU.", "Cette installation ne contient pas le simulateur GPU. Utilisez Exécuter CPU.", "このインストールには GPU シミュレーターが含まれていません。CPU 実行を使用してください。", "此安装不包含 GPU 模拟器。请使用 CPU 运行。"],
+
   // Configuração
   secLattice: ["Lattice and geometry", "Rede e geometria", "Red y geometría", "Réseau et géométrie", "格子と形状", "晶格与几何"],
   secSurfaces: ["Surface anchoring", "Ancoragem das superfícies", "Anclaje de las superficies", "Ancrage des surfaces", "表面アンカリング", "表面锚定"],

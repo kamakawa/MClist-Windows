@@ -22,8 +22,22 @@ import {
 import { SHAPES, buildGeometry, geometryError, geometryParams } from "../utils/geometryFiles.js";
 
 const api = window.mclics;
-// O build de GPU (CUDA) ainda não está disponível no Windows
-const gpuSupported = api?.platform !== "win32";
+
+// Pergunta ao app se há uma placa NVIDIA que o simulador possa usar. null enquanto a resposta não chega.
+function useGpuInfo() {
+  const [info, setInfo] = useState(null);
+  useEffect(() => {
+    let dead = false;
+    api
+      ?.getGpuInfo?.()
+      .catch(() => ({ available: false, reason: "gpuNotFound" }))
+      .then((res) => !dead && setInfo(res));
+    return () => {
+      dead = true;
+    };
+  }, []);
+  return info;
+}
 
 // Lê o CSV indicado no campo e devolve o tamanho da rede e as superfícies que ele descreve.
 function useCsvInfo(filePath) {
@@ -53,6 +67,9 @@ export default function Setup() {
   const [runError, setRunError] = useState(loc.state?.runError || "");
   const [starting, setStarting] = useState(false);
   const [showHelpGuide, setShowHelpGuide] = useState(false);
+
+  const gpu = useGpuInfo();
+  const gpuProblem = gpu && !gpu.available ? t(gpu.reason, gpu) : "";
 
   const geometryInfo = useCsvInfo(isActive(p, "boundary_file") ? clean(p.boundary_file) : "");
   const icInfo = useCsvInfo(isActive(p, "ic_file") ? clean(p.ic_file) : "");
@@ -378,10 +395,16 @@ export default function Setup() {
                 })}
               </div>
             ) : null}
-            {!gpuSupported ? (
-              <div style={s.gpuNotice} role="status">
-                ⚠ {t("gpuUnavailableWindows")}
+            {starting ? (
+              <div style={s.footerSub} role="status">
+                {t("startingSim")}
               </div>
+            ) : gpuProblem ? (
+              <div style={s.gpuNotice} role="status">
+                ⚠ {gpuProblem}
+              </div>
+            ) : gpu ? (
+              <div style={s.footerSub}>{t("gpuFound", gpu)}</div>
             ) : null}
           </div>
 
@@ -393,8 +416,8 @@ export default function Setup() {
               style={s.runGPU}
               className="ui-hover"
               onClick={() => run("gpu")}
-              disabled={!validation.ok || starting || !gpuSupported}
-              title={gpuSupported ? undefined : t("gpuUnavailableWindows")}
+              disabled={!validation.ok || starting || !gpu?.available}
+              title={gpuProblem || gpu?.name}
             >
               {t("runGPU")}
             </button>

@@ -12,6 +12,7 @@ contextBridge.exposeInMainWorld("mclics", {
     ipcRenderer.invoke("export-param-file", { paramText }),
 
   // run / cancel / status
+  getGpuInfo: () => ipcRenderer.invoke("get-gpu-info"),
   runSim: (payload) => ipcRenderer.invoke("run-sim", payload),
   cancelSim: () => ipcRenderer.invoke("cancel-sim"),
   getSimStatus: (id) => ipcRenderer.invoke("get-sim-status", { id }),

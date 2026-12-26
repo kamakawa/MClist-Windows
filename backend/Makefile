@@ -5,6 +5,7 @@
 #  Makefile do núcleo McLics dentro do app McLiCS (Windows com MSYS2/MinGW, ou Linux)
 #    make            -> dist/<plataforma>/mc_sim      (CPU + GPU, precisa do nvcc; sem nvcc, faz o build de CPU)
 #    make CPU        -> dist/<plataforma>/mc_sim_cpu  (só CPU)
+#    make GPU        -> dist/<plataforma>/mc_sim      (CPU + GPU; no Windows usa o nvcc com o MSVC, windows/build-gpu.ps1)
 #    make test       -> confere o mc_sim_cpu contra resultados conhecidos (tests/run_checks.py)
 #    make test-gpu   -> os mesmos testes com o mc_sim nos modos GPU
 #    make clean      -> apaga objetos e executáveis
@@ -15,6 +16,7 @@ ifeq ($(OS),Windows_NT)
     PLATFORM := win-x64
     EXE      := .exe
     PYTHON   ?= py -3
+    SYSTEMROOT_DIR := $(subst \,/,$(or $(SYSTEMROOT),C:/Windows))
 else
     PLATFORM := linux-x64
     EXE      :=
@@ -35,7 +37,7 @@ LIB      := -lm -lgsl -lgslcblas -lgomp
 USECUDA  := -D CUDA__="CUDA"
 
 ifeq ($(OS),Windows_NT)
-    # No Windows o nvcc exige MSVC, incompatível com objetos do g++: só build de CPU
+    # No Windows o build com GPU usa outro compilador (MSVC) e é pedido à parte, com `make GPU`
     .DEFAULT_GOAL := CPU
 else ifeq (,$(shell which nvcc 2>/dev/null))
     .DEFAULT_GOAL := CPU
@@ -50,20 +52,31 @@ HEADER := $(wildcard include/*.h) $(wildcard include/*.cuh)
 
 # Objetos de CPU e GPU ficam separados: o build de CPU nunca reaproveita objetos compilados com -DCUDA__
 CPUOBJS := $(patsubst src/%.cpp,$(BUILD_DIR)/cpu/%.o,$(CPPS))
+ifeq ($(OS),Windows_NT)
+    CPUOBJS += $(BUILD_DIR)/cpu/high_performance.o
+endif
 GPUOBJS := $(patsubst src/%.cpp,$(BUILD_DIR)/gpu/%.o,$(CPPS))
 CBJS    := $(patsubst src/%.cu,$(BUILD_DIR)/gpu/%.cuda.o,$(CUDA))
 DBGOBJS := $(patsubst src/%.cpp,$(BUILD_DIR)/dbg/%.o,$(CPPS))
 DBGCBJS := $(patsubst src/%.cu,$(BUILD_DIR)/dbg/%.cuda.o,$(CUDA))
 
-all: $(OUT_DIR)/$(PROGRAM_GPU)
+all GPU: $(OUT_DIR)/$(PROGRAM_GPU)
 CPU: $(OUT_DIR)/$(PROGRAM_CPU)
 
+ifeq ($(OS),Windows_NT)
+# O nvcc do Windows só trabalha com o MSVC, incompatível com objetos do g++: tudo é compilado pelo script
+$(OUT_DIR)/$(PROGRAM_GPU): $(CPPS) $(CUDA) $(HEADER) $(wildcard windows/include/*.h) windows/high_performance.cpp windows/build-gpu.ps1
+	$(SYSTEMROOT_DIR)/System32/WindowsPowerShell/v1.0/powershell.exe -NoProfile -ExecutionPolicy Bypass -File windows/build-gpu.ps1
+else
 $(OUT_DIR)/$(PROGRAM_GPU): $(GPUOBJS) $(CBJS) | $(OUT_DIR)
 	$(GPUCOMP) $(GPUFLAGS) $(GPUOBJS) $(CBJS) $(LIB) -o $@
+endif
 $(OUT_DIR)/$(PROGRAM_CPU): $(CPUOBJS) | $(OUT_DIR)
 	$(COMPILER) $(FLAGS) $(CPUOBJS) $(LIB) -o $@
 
-$(CPUOBJS): $(BUILD_DIR)/cpu/%.o: src/%.cpp $(HEADER) | $(BUILD_DIR)/cpu
+$(BUILD_DIR)/cpu/%.o: src/%.cpp $(HEADER) | $(BUILD_DIR)/cpu
+	$(COMPILER) $(FLAGS) -c $< -o $@
+$(BUILD_DIR)/cpu/high_performance.o: windows/high_performance.cpp | $(BUILD_DIR)/cpu
 	$(COMPILER) $(FLAGS) -c $< -o $@
 $(GPUOBJS): $(BUILD_DIR)/gpu/%.o: src/%.cpp $(HEADER) | $(BUILD_DIR)/gpu
 	$(COMPILER) $(FLAGS) -c $< -o $@ $(USECUDA)
@@ -94,4 +107,4 @@ clean:
 clean-data:
 	@rm -f ic.csv po.dat director_field_*.csv mclics_*.png
 
-.PHONY: all CPU debug test test-gpu renew clean clean-data
+.PHONY: all GPU CPU debug test test-gpu renew clean clean-data

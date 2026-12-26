@@ -13,7 +13,7 @@
   "scripts": {
     "start": "electron .",
     "dev": "electron .",
-    "test": "node --test test/backendParams.test.js",
+    "test": "node --test test/backendParams.test.js test/gpuInfo.test.js",
 
     "build:renderer": "npm --prefix ../renderer run build",
 
@@ -47,6 +47,7 @@
       "main.js",
       "preload.js",
       "backendParams.js",
+      "gpuInfo.js",
       "package.json",
       "build/icon.png",
       "node_modules/**/*"
