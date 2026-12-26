@@ -52,6 +52,9 @@ HEADER := $(wildcard include/*.h) $(wildcard include/*.cuh)
 
 # Objetos de CPU e GPU ficam separados: o build de CPU nunca reaproveita objetos compilados com -DCUDA__
 CPUOBJS := $(patsubst src/%.cpp,$(BUILD_DIR)/cpu/%.o,$(CPPS))
+ifeq ($(OS),Windows_NT)
+    CPUOBJS += $(BUILD_DIR)/cpu/high_performance.o
+endif
 GPUOBJS := $(patsubst src/%.cpp,$(BUILD_DIR)/gpu/%.o,$(CPPS))
 CBJS    := $(patsubst src/%.cu,$(BUILD_DIR)/gpu/%.cuda.o,$(CUDA))
 DBGOBJS := $(patsubst src/%.cpp,$(BUILD_DIR)/dbg/%.o,$(CPPS))
@@ -62,7 +65,7 @@ CPU: $(OUT_DIR)/$(PROGRAM_CPU)
 
 ifeq ($(OS),Windows_NT)
 # O nvcc do Windows só trabalha com o MSVC, incompatível com objetos do g++: tudo é compilado pelo script
-$(OUT_DIR)/$(PROGRAM_GPU): $(CPPS) $(CUDA) $(HEADER) $(wildcard windows/include/*.h) windows/build-gpu.ps1
+$(OUT_DIR)/$(PROGRAM_GPU): $(CPPS) $(CUDA) $(HEADER) $(wildcard windows/include/*.h) windows/high_performance.cpp windows/build-gpu.ps1
 	$(SYSTEMROOT_DIR)/System32/WindowsPowerShell/v1.0/powershell.exe -NoProfile -ExecutionPolicy Bypass -File windows/build-gpu.ps1
 else
 $(OUT_DIR)/$(PROGRAM_GPU): $(GPUOBJS) $(CBJS) | $(OUT_DIR)
@@ -71,7 +74,9 @@ endif
 $(OUT_DIR)/$(PROGRAM_CPU): $(CPUOBJS) | $(OUT_DIR)
 	$(COMPILER) $(FLAGS) $(CPUOBJS) $(LIB) -o $@
 
-$(CPUOBJS): $(BUILD_DIR)/cpu/%.o: src/%.cpp $(HEADER) | $(BUILD_DIR)/cpu
+$(BUILD_DIR)/cpu/%.o: src/%.cpp $(HEADER) | $(BUILD_DIR)/cpu
+	$(COMPILER) $(FLAGS) -c $< -o $@
+$(BUILD_DIR)/cpu/high_performance.o: windows/high_performance.cpp | $(BUILD_DIR)/cpu
 	$(COMPILER) $(FLAGS) -c $< -o $@
 $(GPUOBJS): $(BUILD_DIR)/gpu/%.o: src/%.cpp $(HEADER) | $(BUILD_DIR)/gpu
 	$(COMPILER) $(FLAGS) -c $< -o $@ $(USECUDA)

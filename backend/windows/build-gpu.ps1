@@ -82,6 +82,9 @@ foreach ($source in Get-ChildItem src -File | Where-Object { $_.Extension -in ".
   }
   if ($LASTEXITCODE -ne 0) { Fail "Erro ao compilar src\$($source.Name)." }
 }
+$objects += "$objDir\high_performance.obj"
+& cl /nologo /O2 /MT /EHsc /utf-8 /c windows\high_performance.cpp "/Fo$objDir\high_performance.obj"
+if ($LASTEXITCODE -ne 0) { Fail "Erro ao compilar windows\high_performance.cpp." }
 & $nvcc -O3 @archs @objects "$gsl\lib\gsl.lib" "$gsl\lib\gslcblas.lib" -Xcompiler "/MT" -o "$outDir\mc_sim.exe"
 if ($LASTEXITCODE -ne 0) { Fail "Erro ao montar o mc_sim.exe." }
 Remove-Item "$outDir\mc_sim.lib", "$outDir\mc_sim.exp" -ErrorAction SilentlyContinue
