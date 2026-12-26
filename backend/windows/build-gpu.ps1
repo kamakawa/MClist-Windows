@@ -30,10 +30,11 @@ $vs = if (Test-Path $vswhere) {
 }
 if (-not $vs) { Fail "Visual Studio 2022 (ou Build Tools 2022) com C++ nao encontrado. Instale-o ou use o modo CPU." }
 
-# Ambiente do compilador (INCLUDE, LIB, PATH), como no "x64 Native Tools Command Prompt"
+# Ambiente do compilador (INCLUDE, LIB, PATH), como no "x64 Native Tools Command Prompt".
+# Menos o VCPKG_ROOT: ele passaria a apontar para o vcpkg do Visual Studio, que nao instala pacotes avulsos (--classic).
 $vcvars = Join-Path $vs "VC\Auxiliary\Build\vcvars64.bat"
-cmd /c "`"$vcvars`" >nul && set" | ForEach-Object {
-  if ($_ -match "^([^=]+)=(.*)$") { Set-Item -LiteralPath "Env:$($matches[1])" -Value $matches[2] }
+& "$env:SystemRoot\System32\cmd.exe" /c "`"$vcvars`" >nul && set" | ForEach-Object {
+  if ($_ -match "^([^=]+)=(.*)$" -and $matches[1] -ne "VCPKG_ROOT") { Set-Item -LiteralPath "Env:$($matches[1])" -Value $matches[2] }
 }
 if (-not $env:VCToolsVersion) { Fail "Nao foi possivel preparar o ambiente do Visual Studio ($vcvars)." }
 
@@ -53,7 +54,7 @@ set(VCPKG_TARGET_ARCHITECTURE x64)
 set(VCPKG_CRT_LINKAGE static)
 set(VCPKG_LIBRARY_LINKAGE static)
 set(VCPKG_BUILD_TYPE release)
-set(VCPKG_VISUAL_STUDIO_PATH "$($vs -replace '\\', '/')")
+set(VCPKG_VISUAL_STUDIO_PATH "$($vs -replace '\\', '\\')")
 set(VCPKG_PLATFORM_TOOLSET v143)
 "@ | Set-Content -Encoding ascii (Join-Path $triplets "$triplet.cmake")
   Write-Output "[GPU] Compilando a GSL (so na primeira vez)..."
@@ -74,9 +75,10 @@ foreach ($source in Get-ChildItem src -File | Where-Object { $_.Extension -in ".
   $object = "$objDir\$($source.BaseName)$(if ($source.Extension -eq '.cu') { '.cuda' }).obj"
   $objects += $object
   if ($source.Extension -eq ".cu") {
-    & $nvcc -O3 @archs -DCUDA__=CUDA -include windows\include\win_compat.h @include -Xcompiler "/MT,/EHsc,/utf-8,/wd4819" -dc -c "src\$($source.Name)" -o $object
+    # setNni existe em evolve.cpp (CPU) e em evolve.cu (GPU); no MSVC os dois nomes colidem ao montar o executavel
+    & $nvcc -O3 -std=c++17 -t 3 @archs -DCUDA__=CUDA -DsetNni=setNni_GPU -include win_compat.h @include -Xcompiler "/MT,/EHsc,/utf-8,/Zc:preprocessor,/wd4819" -dc -c "src\$($source.Name)" -o $object
   } else {
-    & cl /nologo /O2 /MT /EHsc /utf-8 /wd4068 /DCUDA__=CUDA /FIwin_compat.h @include /c "src\$($source.Name)" "/Fo$object"
+    & cl /nologo /O2 /MT /EHsc /utf-8 /wd4068 /DCUDA__=CUDA /FIwin_compat.h @include "-I$env:CUDA_PATH\include" /c "src\$($source.Name)" "/Fo$object"
   }
   if ($LASTEXITCODE -ne 0) { Fail "Erro ao compilar src\$($source.Name)." }
 }
